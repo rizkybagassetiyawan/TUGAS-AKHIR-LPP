@@ -92,15 +92,4 @@ Permainan berakhir jika kamu menamatkan 10 level, waktu habis, atau kepuasan men
 └── README.md
 ```
 
-## Teknologi
 
-HTML5, CSS3, JavaScript (ES6+), HTML5 Canvas 2D, dan Web Audio API.
-
-## Tautan
-
-- Repositori GitHub: _(isi dengan link repositori Anda)_
-- Video presentasi: _(isi dengan link video Anda)_
-
-## Tangkapan Layar
-
-_(Tambahkan gambar tampilan aplikasi di sini, misalnya `![Tampilan utama](docs/tampilan-utama.png)`)_
