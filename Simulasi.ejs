@@ -1,0 +1,771 @@
+<style>
+  :root {
+    --bg: #e5e7eb;
+    --bg-deep: #d1d5db;
+    --card: #f3f4f6;
+    --line: #9ca3af;
+    --text: #1f2937;
+    --muted: #4b5563;
+    --accent: #374151;
+    --orange: #ee4d2d;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #6b7280;
+  }
+  .wms-wrap {
+    background: #d1d5db;
+    color: var(--text);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wms-header {
+    background: #e5e7eb;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .wms-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .wms-wrap button {
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .wms-wrap button:hover { background: #e5e7eb; }
+  .wms-wrap button:active { transform: scale(0.97); }
+  .wms-wrap button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .wms-wrap .btn-primary { background: var(--orange); border-color: #fb923c; color: #fff; }
+  .wms-wrap .btn-primary:hover { background: #d94122; }
+  .wms-wrap .btn-green { background: #059669; border-color: #34d399; color: #fff; }
+  .wms-wrap .btn-amber { background: #d97706; border-color: #fbbf24; color: #fff; }
+  .wms-wrap .btn-sky { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .wms-wrap .btn-purple { background: #4b5563; border-color: #374151; color: #fff; }
+
+  .wms-main {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 12px;
+  }
+  @media (max-width: 980px) { .wms-main { grid-template-columns: 1fr; } }
+  .wms-panel {
+    background: #f3f4f6;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+  .stat-pill {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 10px;
+  }
+  .stat-pill b { color: var(--accent); }
+  .stat-pill.money b { color: #059669; }
+  .stat-pill.sat b { color: #e11d48; }
+  .stat-pill.time b { color: #d97706; }
+
+  #canvasWrap {
+    position: relative;
+    width: 100%;
+    height: 410px;
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  #gameCanvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+  .action-bar {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 640px) { .action-bar { grid-template-columns: repeat(2, 1fr); } }
+
+  .side-section h2 { margin: 0 0 8px; font-size: 13px; color: #1f2937; font-weight: 700; }
+  .bar-group { margin-bottom: 8px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .track { height: 8px; background: var(--bg-deep); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+  .fill { height: 100%; transition: width 0.2s ease; }
+
+  .upgrade-list { display: flex; flex-direction: column; gap: 7px; }
+  .upg-card {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .upg-card.owned { border-color: #10b981; background: #ecfdf5; }
+  .upg-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .upg-title { font-size: 12px; font-weight: 700; }
+  .upg-desc { font-size: 10.5px; color: var(--muted); }
+  .upg-btn { padding: 4px 8px; font-size: 11px; border-radius: 6px; white-space: nowrap; }
+
+  .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mini-kpi {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px;
+    text-align: center;
+  }
+  .mini-kpi small { display: block; font-size: 10px; color: var(--muted); }
+  .mini-kpi b { font-size: 15px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #ffffff; color: #111827;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    max-width: 520px; width: 100%;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .modal h3 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+  .modal p { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .roi-box {
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+</style>
+
+<div class="wms-wrap">
+  <div class="wms-header">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <label style="font-size:12px;font-weight:700;">Operator:</label>
+      <input id="operatorInput" type="text" value="Operator 1" style="padding:5px 8px;border-radius:6px;border:1px solid #9ca3af;font-size:12px;background:#fff;color:#111827;width:130px;">
+    </div>
+    <div class="wms-controls">
+      <div class="stat-pill" style="background:#f3f4f6;">Level: <b id="uiLevel">1 / 10</b></div>
+      <button id="btnSound" type="button">🔊 Suara: ON</button>
+      <button id="btnPause" type="button">Jeda [P]</button>
+      <button id="btnRestart" type="button" class="btn-amber">Ulang dari Level 1</button>
+    </div>
+  </div>
+
+  <div class="wms-main">
+    <section class="wms-panel">
+      <div class="stats-row">
+        <div class="stat-pill money">Modal: <b id="uiMoney">Rp 2.000.000</b></div>
+        <div class="stat-pill sat">Kepuasan: <b id="uiSat">100%</b> <span id="uiHearts">❤️❤️❤️❤️❤️</span></div>
+        <div class="stat-pill time">Waktu: <b id="uiTime">25s</b></div>
+        <div class="stat-pill">Skor SLA: <b id="uiScore">0</b></div>
+        <div class="stat-pill">Combo: <b id="uiCombo" style="color:#d97706;">0x</b></div>
+      </div>
+
+      <div id="canvasWrap">
+        <canvas id="gameCanvas"></canvas>
+      </div>
+
+      <div class="action-bar">
+        <button id="btnScan" type="button" class="btn-purple">[Spasi] Pindai OCR</button>
+        <button id="btnRouteA" type="button" class="btn-primary">[F] Jakarta</button>
+        <button id="btnRouteB" type="button" class="btn-sky">[G] Depok</button>
+        <button id="btnRouteC" type="button" class="btn-green">[H] Bekasi</button>
+        <button id="btnRouteD" type="button" class="btn-amber">[J] Tangerang</button>
+      </div>
+    </section>
+
+    <aside style="display:flex;flex-direction:column;gap:12px;">
+      <div class="wms-panel side-section">
+        <h2>Indikator Kinerja Gudang (Live)</h2>
+        <div class="bar-group">
+          <div class="bar-label"><span>Beban Dok (3 Dok)</span><span id="lblDock">0 / 3 Penuh</span></div>
+          <div class="track"><div id="barDock" class="fill" style="width:0%;background:var(--amber);"></div></div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-label"><span>Kapasitas Rak Dynamic Slotting</span><span id="lblRack">0 / 12 paket</span></div>
+          <div class="track"><div id="barRack" class="fill" style="width:0%;background:var(--accent);"></div></div>
+        </div>
+        <div class="mini-grid" style="margin-top:8px;">
+          <div class="mini-kpi"><small>Tersortir</small><b id="kpiSorted" style="color:var(--green);">0</b></div>
+          <div class="mini-kpi"><small>Telat / Rusak</small><b id="kpiMissed" style="color:var(--red);">0</b></div>
+          <div class="mini-kpi"><small>Truk Berangkat</small><b id="kpiTrucks" style="color:var(--accent);">0</b></div>
+          <div class="mini-kpi"><small>Total Investasi AI</small><b id="kpiInvest" style="color:var(--amber);">Rp 0</b></div>
+        </div>
+      </div>
+
+      <div class="wms-panel side-section" style="flex:1;">
+        <h2>Upgrade 3 Elemen Warehouse AI [1/2/3]</h2>
+        <div id="upgradeList" class="upgrade-list"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- MODAL HASIL -->
+<div id="resultModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="modalTitle">Shift Operasional Selesai</h3>
+    <p id="modalDesc">Ringkasan kinerja gudang, efektivitas upgrade AI, dan perhitungan ROI.</p>
+    <div id="saveStatus" style="font-size:12px;font-weight:700;color:#0284c7;margin-bottom:10px;">Menyimpan hasil ke database...</div>
+    <div class="result-grid">
+      <div class="mini-kpi" style="grid-column: span 2; background:#e5e7eb;"><small>Total Skor SLA</small><b id="resScore" style="color:#111827;font-size:20px;">0</b></div>
+      <div class="mini-kpi"><small>Paket Tersortir</small><b id="resSorted" style="color:var(--green);">0</b></div>
+      <div class="mini-kpi"><small>Telat / Rusak</small><b id="resMissed" style="color:var(--red);">0</b></div>
+      <div class="mini-kpi"><small>Kepuasan Akhir</small><b id="resSat" style="color:#e11d48;">100%</b></div>
+      <div class="mini-kpi"><small>Modal Akhir</small><b id="resMoney" style="color:#059669;">Rp 0</b></div>
+    </div>
+    <div class="roi-box">
+      <div><b>Analisis Matematis (CPMK-1):</b></div>
+      <div id="resRoiText" style="margin-top:4px;">ROI Upgrade AI: 0%</div>
+      <code>ROI = (Total Pendapatan - Biaya Upgrade) / Biaya Upgrade × 100%</code>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button id="btnModalReplay" type="button" class="btn-primary" style="flex:1;">Ulang dari Level 1</button>
+      <a href="/results" style="flex:1;text-align:center;text-decoration:none;background:#059669;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;">Lihat Riwayat Database</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    class Paket {
+      constructor(id, route, clicksNeeded) {
+        this.id = id; this.route = route; this.clicksNeeded = clicksNeeded; this.clicksLeft = clicksNeeded;
+        this.ttl = 18; this.kind = 'reguler'; this.label = 'REG'; this.color = route.color;
+        this.onConveyor = true; this.progress = 0;
+      }
+      hitungSkor() { return 15; }
+      hitungPendapatan() { return 25000; }
+      hitungPenalti() { return 15; }
+    }
+    class PaketReguler extends Paket { constructor(id, route) { super(id, route, 1); this.kind = 'reguler'; this.label = 'REG'; } }
+    class PaketSLA extends Paket { constructor(id, route) { super(id, route, 1); this.kind = 'sla'; this.label = '⚡SLA'; this.ttl = 13; } hitungSkor() { return 25; } hitungPendapatan() { return 40000; } hitungPenalti() { return 20; } }
+    class PaketFragile extends Paket { constructor(id, route) { super(id, route, 1); this.kind = 'fragile'; this.label = 'FRAGILE'; this.ttl = 14; } hitungSkor() { return 35; } hitungPendapatan() { return 60000; } hitungPenalti() { return 30; } }
+    class PaketJumbo extends Paket { constructor(id, route) { super(id, route, 2); this.kind = 'jumbo'; this.label = 'JUMBO'; this.ttl = 20; } hitungSkor() { return 20; } hitungPendapatan() { return 35000; } hitungPenalti() { return 15; } }
+
+    const ROUTES = [
+      { id: 'A', name: 'Jakarta', short: 'Jakarta', color: '#ee4d2d', key: 'F' },
+      { id: 'B', name: 'Depok', short: 'Depok', color: '#0284c7', key: 'G' },
+      { id: 'C', name: 'Bekasi', short: 'Bekasi', color: '#10b981', key: 'H' },
+      { id: 'D', name: 'Tangerang', short: 'Tangerang', color: '#f59e0b', key: 'J' }
+    ];
+
+    const UPGRADES = [
+      { key: 'machine', hotkey: '1', name: '[1] Mesin (Kamera OCR Tunnel)', cost: 900000, duration: 14, cooldown: 45, desc: 'Aktif 14s (CD 45s) • Pindai resi otomatis tepat di zona OCR (termasuk Jumbo).' },
+      { key: 'method', hotkey: '2', name: '[2] Metode (Smart Dock & Slotting)', cost: 1100000, duration: 15, cooldown: 60, desc: 'Aktif 15s (CD 60s) • Arahkan truk ke dok kosong + sortir otomatis ke 4 rute.' },
+      { key: 'dock', hotkey: '3', name: '[3] Diskon E-Commerce (+50% Nyawa)', cost: 750000, duration: 1, cooldown: 35, desc: 'Instan (CD 35s) • Diskon e-commerce: kepuasan pelanggan naik +50%.' }
+    ];
+
+    const LEVELS = Array.from({ length: 10 }, (_, i) => {
+      const lv = i + 1;
+      return { level: lv, targetParcels: 8 + (lv - 1) * 4, spawnInterval: Math.max(0.45, 1.85 - (lv - 1) * 0.145), timeLimit: 25 + (lv - 1) * 4 };
+    });
+
+    const SCAN_MIN = 0.36, SCAN_MAX = 0.64, PERFECT_MIN = 0.44, PERFECT_MAX = 0.56;
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('canvasWrap');
+    const fmtRp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+
+    let soundOn = true, audioCtx = null;
+    function ensureAudio() {
+      if (!soundOn) return null;
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(freq, dur, type = 'sine', vol = 0.12, delay = 0, freqEnd = null) {
+      const ac = ensureAudio(); if (!ac) return;
+      const t = ac.currentTime + delay, osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t);
+      if (freqEnd !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+      gain.gain.setValueAtTime(vol, t); gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain); gain.connect(ac.destination); osc.start(t); osc.stop(t + dur);
+    }
+    const SFX = {
+      scan: () => { playTone(980, 0.10, 'triangle', 0.30); playTone(1320, 0.11, 'sine', 0.24, 0.05); },
+      scanPerfect: () => { playTone(1046, 0.10, 'triangle', 0.32); playTone(1568, 0.14, 'sine', 0.28, 0.05); },
+      move: () => { playTone(340, 0.09, 'sine', 0.22, 0, 720); playTone(880, 0.11, 'triangle', 0.20, 0.06); },
+      truckArrive: () => { playTone(110, 0.22, 'sawtooth', 0.14, 0, 82); playTone(230, 0.14, 'square', 0.10, 0.04); playTone(290, 0.14, 'square', 0.10, 0.04); },
+      truck: () => { playTone(262, 0.14, 'sawtooth', 0.14); playTone(330, 0.14, 'sawtooth', 0.14, 0.02); playTone(523, 0.20, 'triangle', 0.18, 0.12); },
+      miss: () => { playTone(210, 0.15, 'sawtooth', 0.18); playTone(145, 0.18, 'sawtooth', 0.15, 0.08); },
+      powerup: () => { playTone(523, 0.09, 'sine', 0.16); playTone(659, 0.09, 'sine', 0.16, 0.07); playTone(784, 0.14, 'sine', 0.18, 0.14); },
+      levelUp: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, 'triangle', 0.16, i * 0.08)); },
+      gameOver: () => { [330, 294, 247, 196].forEach((f, i) => playTone(f, 0.18, 'sawtooth', 0.12, i * 0.12)); }
+    };
+
+    let state = {};
+    function initState(resetAll = true) {
+      const prev = state || {};
+      const levelNum = resetAll ? 1 : (prev.currentLevel || 1);
+      const lvCfg = LEVELS[levelNum - 1];
+      state = {
+        currentLevel: levelNum, levelCfg: lvCfg, levelSpawned: 0, levelSorted: 0,
+        paused: false, levelBreakTimer: 0, gameOver: false, timeLeft: lvCfg.timeLimit,
+        money: resetAll ? 2000000 : prev.money, totalRevenue: resetAll ? 0 : prev.totalRevenue, totalInvest: resetAll ? 0 : prev.totalInvest,
+        satisfaction: 100, score: resetAll ? 0 : prev.score, combo: 0,
+        sortedCount: resetAll ? 0 : prev.sortedCount, missedCount: resetAll ? 0 : prev.missedCount,
+        trucksDispatched: resetAll ? 0 : prev.trucksDispatched, fatigue: 0,
+        upgrades: resetAll ? { machine: false, method: false, dock: false } : { ...prev.upgrades },
+        upgradeTimers: { machine: 0, method: 0, dock: 0 }, upgradeCooldowns: { machine: 0, method: 0, dock: 0 },
+        docks: [null, null, null], conveyorParcels: [], rackParcels: [],
+        routeProgress: { A: 0, B: 0, C: 0, D: 0 }, outboundAnim: [], floatingTexts: [], particles: [], hitBoxes: [],
+        selectedRackId: null, scanFlash: 0, conveyorOffset: 0, parcelSeq: resetAll ? 1 : prev.parcelSeq,
+        spawnTimer: 0.35, aiScanTimer: 0, aiSortTimer: 0, lastTs: performance.now(), rafId: null
+      };
+    }
+
+    function resizeCanvas() {
+      const rect = wrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function createRandomParcel() {
+      const r = Math.random();
+      const route = ROUTES[r < 0.28 ? 0 : (r < 0.54 ? 1 : (r < 0.78 ? 2 : 3))];
+      const kr = Math.random(), id = state.parcelSeq++;
+      if (kr < 0.24) return new PaketSLA(id, route);
+      if (kr < 0.40) return new PaketFragile(id, route);
+      if (kr < 0.54) return new PaketJumbo(id, route);
+      return new PaketReguler(id, route);
+    }
+
+    function spawnFloat(x, y, text, color) { state.floatingTexts.push({ x, y, text, color, life: 1.0, maxLife: 1.0 }); }
+    function spawnBurst(x, y, color) {
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI * 2 * i) / 8, sp = 35 + Math.random() * 55;
+        state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 0.4, maxLife: 0.4 });
+      }
+    }
+
+    function buyUpgrade(key) {
+      const upg = UPGRADES.find(u => u.key === key);
+      if (!upg || state.upgrades[key] || state.upgradeCooldowns[key] > 0 || state.money < upg.cost) return;
+      state.money -= upg.cost; state.totalInvest += upg.cost;
+      const w = wrap.clientWidth || 760; SFX.powerup();
+      if (key === 'dock') {
+        state.satisfaction = Math.min(100, state.satisfaction + 50);
+        state.upgradeCooldowns[key] = upg.cooldown;
+        spawnFloat(w * 0.5, 140, 'DISKON E-COMMERCE: Kepuasan +50%!', '#059669');
+      } else {
+        state.upgrades[key] = true; state.upgradeTimers[key] = upg.duration;
+        spawnFloat(w * 0.5, 140, `AI AKTIF: ${upg.name} (${upg.duration}s)`, '#059669');
+      }
+      renderUpgrades(); updateHUD();
+    }
+
+    function renderUpgrades() {
+      const el = document.getElementById('upgradeList');
+      el.innerHTML = UPGRADES.map(u => {
+        const active = state.upgrades[u.key], cd = Math.ceil(state.upgradeCooldowns[u.key] || 0), rem = Math.ceil(state.upgradeTimers[u.key] || 0);
+        const canBuy = !active && cd <= 0 && state.money >= u.cost;
+        let badgeHtml = `<button type="button" class="upg-btn ${canBuy ? 'btn-green' : ''}" ${canBuy ? '' : 'disabled'} data-upg="${u.key}">${fmtRp(u.cost)}</button>`;
+        if (active) badgeHtml = `<span style="font-size:10.5px;color:#059669;font-weight:700;">AKTIF (${rem}s)</span>`;
+        else if (cd > 0) badgeHtml = `<span style="font-size:10.5px;color:#d97706;font-weight:700;">CD ${cd}s</span>`;
+        return `<div class="upg-card ${active ? 'owned' : ''}"><div class="upg-top"><span class="upg-title">${u.name}</span>${badgeHtml}</div><div class="upg-desc">${u.desc}</div></div>`;
+      }).join('');
+      el.querySelectorAll('button[data-upg]').forEach(btn => btn.addEventListener('click', () => buyUpgrade(btn.getAttribute('data-upg'))));
+    }
+
+    function dockFullCount() { return state.docks.filter(Boolean).length; }
+
+    function scanParcel(parcelId, fxX, fxY, isAuto = false) {
+      if (state.paused || state.gameOver || state.conveyorParcels.length === 0) return;
+      if (state.rackParcels.length >= 12) { if (fxX) spawnFloat(fxX, fxY, 'RAK PENUH!', '#ef4444'); return; }
+      let idx = parcelId ? state.conveyorParcels.findIndex(p => p.id === parcelId) : -1;
+      if (idx === -1) {
+        let bestDist = Infinity;
+        state.conveyorParcels.forEach((p, i) => { const d = Math.abs(p.progress - 0.5); if (d < bestDist) { bestDist = d; idx = i; } });
+      }
+      if (idx === -1) return;
+      const p = state.conveyorParcels[idx], w = wrap.clientWidth || 760, xPos = fxX || w * 0.48, yPos = fxY || 95;
+      const inZone = p.progress >= SCAN_MIN && p.progress <= SCAN_MAX;
+      const isPerfect = p.progress >= PERFECT_MIN && p.progress <= PERFECT_MAX;
+      if (!isAuto && !inZone) {
+        state.combo = 0; state.missedCount += 1; state.satisfaction = Math.max(0, state.satisfaction - 5);
+        SFX.miss(); spawnFloat(xPos, yPos, `${p.progress < SCAN_MIN ? 'TERLALU CEPAT!' : 'TERLAMBAT!'} -5%`, '#ef4444');
+        if (state.satisfaction <= 0) finishGame('satisfaction'); updateHUD(); return;
+      }
+      if (!isAuto && !state.upgrades.machine && p.clicksLeft > 1) {
+        p.clicksLeft -= 1; SFX.scan(); spawnFloat(xPos, yPos, 'TEKAN 1x LAGI (JUMBO)', '#0284c7'); return;
+      }
+      state.conveyorParcels.splice(idx, 1); state.rackParcels.push(p); state.scanFlash = 0.28; state.combo += 1;
+      if (isPerfect || isAuto) { state.score += 10; SFX.scanPerfect(); spawnBurst(xPos, yPos, '#fde047'); spawnFloat(xPos, yPos - 10, `PERFECT! ${state.combo}x`, '#d97706'); }
+      else { state.score += 5; SFX.scan(); spawnBurst(xPos, yPos, '#34d399'); spawnFloat(xPos, yPos - 10, `GREAT! ${state.combo}x`, '#059669'); }
+      updateHUD();
+    }
+
+    function routeParcel(parcelId, routeId, fxX, fxY) {
+      if (state.paused || state.gameOver) return;
+      let idx = parcelId ? state.rackParcels.findIndex(p => p.id === parcelId) : state.rackParcels.findIndex(p => p.route.id === routeId);
+      const w = wrap.clientWidth || 760;
+      if (idx === -1) {
+        state.satisfaction = Math.max(0, state.satisfaction - 10); state.missedCount += 1; state.combo = 0;
+        SFX.miss(); spawnFloat(fxX || w * 0.85, fxY || 200, 'SALAH TOMBOL! -10%', '#ef4444');
+        if (state.satisfaction <= 0) finishGame('satisfaction'); updateHUD(); return;
+      }
+      const p = state.rackParcels[idx];
+      if (p.route.id !== routeId) {
+        const pen = p.hitungPenalti(); state.satisfaction = Math.max(0, state.satisfaction - pen); state.missedCount += 1; state.combo = 0; state.score = Math.max(0, state.score - 10);
+        SFX.miss(); spawnFloat(fxX || w * 0.85, fxY || 200, `SALAH RUTE! -${pen}%`, '#ef4444');
+        if (state.satisfaction <= 0) finishGame('satisfaction'); updateHUD(); return;
+      }
+      state.rackParcels.splice(idx, 1); if (state.selectedRackId === p.id) state.selectedRackId = null;
+      const earn = p.hitungPendapatan(); state.money += earn; state.totalRevenue += earn; state.score += p.hitungSkor();
+      state.sortedCount += 1; state.levelSorted += 1; state.routeProgress[routeId] += 1;
+      state.outboundAnim.push({ route: p.route, progress: 0 }); SFX.move();
+      spawnBurst(fxX || w * 0.72, fxY || 240, p.route.color); spawnFloat(fxX || w * 0.72, fxY || 240, `+${fmtRp(earn)}`, '#059669');
+      if (state.routeProgress[routeId] >= 10) {
+        state.routeProgress[routeId] = 0; state.trucksDispatched += 1; SFX.truck();
+        state.money += 250000; state.totalRevenue += 250000; state.satisfaction = Math.min(100, state.satisfaction + 5);
+        spawnFloat(fxX || w * 0.82, (fxY || 200) - 18, 'TRUK BERANGKAT! +Rp 250rb', '#d97706');
+      }
+      renderUpgrades(); updateHUD();
+      if (state.levelSorted >= state.levelCfg.targetParcels) { if (state.currentLevel >= 10) finishGame('win'); else advanceLevel(); }
+    }
+
+    function advanceLevel() {
+      const w = wrap.clientWidth || 760, finishedLv = state.currentLevel;
+      state.currentLevel += 1; const nextCfg = LEVELS[state.currentLevel - 1];
+      state.levelCfg = nextCfg; state.levelSpawned = 0; state.levelSorted = 0; state.timeLeft = nextCfg.timeLimit;
+      state.satisfaction = Math.min(100, state.satisfaction + 25); state.money += 300000; state.totalRevenue += 300000;
+      state.spawnTimer = 0.4; state.levelBreakTimer = 10; SFX.levelUp();
+      spawnFloat(w * 0.5, 180, `LEVEL ${finishedLv} SELESAI! Jeda 10s (+Rp 300rb)`, '#059669');
+      renderUpgrades(); updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('uiMoney').textContent = fmtRp(state.money);
+      const sat = Math.round(state.satisfaction);
+      document.getElementById('uiSat').textContent = sat + '%';
+      const hearts = Math.ceil(sat / 20);
+      document.getElementById('uiHearts').textContent = '❤️'.repeat(hearts) + '🖤'.repeat(Math.max(0, 5 - hearts));
+      document.getElementById('uiTime').textContent = Math.max(0, Math.ceil(state.timeLeft)) + 's';
+      document.getElementById('uiScore').textContent = state.score;
+      document.getElementById('uiCombo').textContent = state.combo + 'x';
+      const dFull = dockFullCount();
+      document.getElementById('lblDock').textContent = `${dFull} / 3 Penuh`;
+      document.getElementById('barDock').style.width = `${(dFull / 3) * 100}%`;
+      document.getElementById('lblRack').textContent = `${state.rackParcels.length} / 12 paket`;
+      document.getElementById('barRack').style.width = `${(state.rackParcels.length / 12) * 100}%`;
+      document.getElementById('kpiSorted').textContent = state.sortedCount;
+      document.getElementById('kpiMissed').textContent = state.missedCount;
+      document.getElementById('kpiTrucks').textContent = state.trucksDispatched;
+      document.getElementById('kpiInvest').textContent = fmtRp(state.totalInvest);
+      document.getElementById('uiLevel').textContent = `${state.currentLevel} / 10`;
+    }
+
+    async function saveResultToDB() {
+  const statusEl = document.getElementById('saveStatus');
+  const operatorName = (localStorage.getItem('wms_player_name') || document.getElementById('operatorInput')?.value || 'Operator 1').trim();
+  const modeUsed = state.totalInvest > 0 ? 'ai' : 'manual';
+  try {
+        const res = await fetch('/simulations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            operatorName,
+            mode: modeUsed,
+            loadLevel: state.currentLevel,
+            sortedCount: state.sortedCount,
+            missedCount: state.missedCount,
+            satisfactionPct: Math.round(state.satisfaction),
+            rawScore: state.score
+          })
+        });
+        if (res.ok) {
+          statusEl.style.color = '#059669';
+          statusEl.textContent = '✓ Hasil berhasil disimpan otomatis ke database & JSON backup!';
+        } else {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = 'Gagal menyimpan ke database.';
+        }
+      } catch (err) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Error koneksi ke server: ' + err.message;
+      }
+    }
+
+    function finishGame(reason) {
+      state.gameOver = true;
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      if (reason === 'win') SFX.levelUp(); else SFX.gameOver();
+      document.getElementById('modalTitle').textContent =
+        reason === 'win' ? 'Selamat! Semua 10 Level Selesai!' :
+        reason === 'timeout' ? `Waktu Habis di Level ${state.currentLevel}!` : `Nyawa Habis di Level ${state.currentLevel}!`;
+      document.getElementById('modalDesc').textContent =
+        reason === 'win' ? 'Kamu berhasil menyelesaikan seluruh 10 level dengan manajemen gudang yang tepat.' :
+        'Batas waktu atau kepuasan pelanggan habis. Hasil simulasi sedang disimpan otomatis.';
+      document.getElementById('resScore').textContent = state.score;
+      document.getElementById('resSorted').textContent = state.sortedCount + ' paket';
+      document.getElementById('resMissed').textContent = state.missedCount + ' paket';
+      document.getElementById('resSat').textContent = Math.round(state.satisfaction) + '%';
+      document.getElementById('resMoney').textContent = fmtRp(state.money);
+      let roiText = 'Tidak ada upgrade AI yang dibeli.';
+      if (state.totalInvest > 0) {
+        const roi = ((state.totalRevenue - state.totalInvest) / state.totalInvest) * 100;
+        roiText = `Total Pendapatan: ${fmtRp(state.totalRevenue)} | Investasi AI: ${fmtRp(state.totalInvest)} | ROI: ${roi.toFixed(1)}%`;
+      }
+      document.getElementById('resRoiText').textContent = roiText;
+      document.getElementById('resultModal').classList.add('open');
+      saveResultToDB();
+    }
+
+    function loop(ts) {
+      if (state.gameOver) return;
+      const dt = Math.min(0.05, (ts - state.lastTs) / 1000); state.lastTs = ts;
+      if (!state.paused) {
+        if (state.levelBreakTimer > 0) { state.levelBreakTimer = Math.max(0, state.levelBreakTimer - dt); updateHUD(); draw(); state.rafId = requestAnimationFrame(loop); return; }
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) { state.timeLeft = 0; updateHUD(); draw(); finishGame('timeout'); return; }
+        state.conveyorOffset = (state.conveyorOffset + dt * (36 + state.currentLevel * 5)) % 24;
+        if (state.scanFlash > 0) state.scanFlash = Math.max(0, state.scanFlash - dt);
+
+        let needUpgRender = false;
+        UPGRADES.forEach(u => {
+          if (state.upgrades[u.key]) {
+            const p = Math.ceil(state.upgradeTimers[u.key]); state.upgradeTimers[u.key] = Math.max(0, state.upgradeTimers[u.key] - dt);
+            if (state.upgradeTimers[u.key] <= 0) { state.upgrades[u.key] = false; state.upgradeCooldowns[u.key] = u.cooldown; needUpgRender = true; }
+            else if (Math.ceil(state.upgradeTimers[u.key]) !== p) needUpgRender = true;
+          } else if (state.upgradeCooldowns[u.key] > 0) {
+            const p = Math.ceil(state.upgradeCooldowns[u.key]); state.upgradeCooldowns[u.key] = Math.max(0, state.upgradeCooldowns[u.key] - dt);
+            if (Math.ceil(state.upgradeCooldowns[u.key]) !== p) needUpgRender = true;
+          }
+        });
+        if (needUpgRender) renderUpgrades();
+
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0) {
+          state.spawnTimer = state.levelCfg.spawnInterval;
+          const inFlight = state.conveyorParcels.length + state.rackParcels.length + state.levelSorted;
+          if (inFlight < state.levelCfg.targetParcels && state.conveyorParcels.length < 8) {
+            state.conveyorParcels.push(createRandomParcel()); state.levelSpawned += 1;
+            const dockIdx = (state.upgrades.method || state.upgrades.dock) ? state.docks.findIndex(d => !d) : Math.floor(Math.random() * 3);
+            if (dockIdx !== -1) { const wasEmpty = !state.docks[dockIdx]; state.docks[dockIdx] = { timer: 2.2 }; if (wasEmpty) SFX.truckArrive(); }
+          }
+        }
+        for (let i = 0; i < 3; i++) { if (state.docks[i]) { state.docks[i].timer -= dt; if (state.docks[i].timer <= 0) state.docks[i] = null; } }
+
+        const beltSpeed = 0.22 + state.currentLevel * 0.025;
+        for (let i = state.conveyorParcels.length - 1; i >= 0; i--) {
+          const p = state.conveyorParcels[i]; p.progress += dt * beltSpeed;
+          if (state.upgrades.machine && state.rackParcels.length < 12 && p.progress >= SCAN_MIN && p.progress <= SCAN_MAX) { scanParcel(p.id, undefined, undefined, true); continue; }
+          if (p.progress > 1.0) {
+            state.conveyorParcels.splice(i, 1); state.missedCount += 1; state.combo = 0; state.satisfaction = Math.max(0, state.satisfaction - 5);
+            SFX.miss(); spawnFloat((wrap.clientWidth || 760) * 0.62, 95, 'TERLEWAT! -5%', '#ef4444');
+            if (state.satisfaction <= 0) { finishGame('satisfaction'); return; }
+          }
+        }
+        if (state.upgrades.method) {
+          state.aiSortTimer += dt;
+          if (state.aiSortTimer >= 0.72 && state.rackParcels.length > 0) { state.aiSortTimer = 0; const p = state.rackParcels[0]; routeParcel(p.id, p.route.id); }
+        }
+        for (let i = state.rackParcels.length - 1; i >= 0; i--) {
+          state.rackParcels[i].ttl -= dt;
+          if (state.rackParcels[i].ttl <= 0) {
+            const exp = state.rackParcels.splice(i, 1)[0]; if (state.selectedRackId === exp.id) state.selectedRackId = null;
+            state.missedCount += 1; state.combo = 0; state.satisfaction = Math.max(0, state.satisfaction - exp.hitungPenalti()); SFX.miss();
+            if (state.satisfaction <= 0) { finishGame('satisfaction'); return; }
+          }
+        }
+        for (let i = state.outboundAnim.length - 1; i >= 0; i--) { state.outboundAnim[i].progress += dt * 2.3; if (state.outboundAnim[i].progress >= 1) state.outboundAnim.splice(i, 1); }
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) { const ft = state.floatingTexts[i]; ft.y -= 26 * dt; ft.life -= dt; if (ft.life <= 0) state.floatingTexts.splice(i, 1); }
+        for (let i = state.particles.length - 1; i >= 0; i--) { const pt = state.particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; if (pt.life <= 0) state.particles.splice(i, 1); }
+        updateHUD();
+      }
+      draw(); state.rafId = requestAnimationFrame(loop);
+    }
+
+    function rr(x, y, w, h, r, fill, stroke, lw) {
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+    }
+
+    function draw() {
+      const w = wrap.clientWidth || 760, h = wrap.clientHeight || 410;
+      ctx.clearRect(0, 0, w, h); state.hitBoxes = [];
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h); bgGrad.addColorStop(0, '#f9fafb'); bgGrad.addColorStop(1, '#e5e7eb');
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(156,163,175,0.25)'; ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+      for (let gy = 0; gy < h; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+      const pad = 12, dockW = Math.max(125, w * 0.20), routeW = Math.max(155, w * 0.25);
+      const midX = pad + dockW + pad, midW = w - dockW - routeW - pad * 4, routeX = midX + midW + pad;
+
+      rr(pad, pad, dockW, h - pad * 2, 12, '#ffffff', '#d1d5db');
+      ctx.fillStyle = '#1f2937'; ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('SMART DOCK', pad + dockW / 2, pad + 18);
+      const dh = (h - pad * 2 - 44) / 3;
+      for (let i = 0; i < 3; i++) {
+        const dy = pad + 30 + i * (dh + 6), busy = !!state.docks[i];
+        rr(pad + 10, dy, dockW - 20, dh - 4, 8, busy ? 'rgba(127,29,29,0.55)' : 'rgba(6,78,59,0.45)', busy ? '#ef4444' : '#10b981');
+        ctx.fillStyle = '#fff'; ctx.font = '700 12px system-ui, sans-serif'; ctx.fillText(`DOK ${i + 1}`, pad + dockW / 2, dy + dh / 2 - 6);
+        ctx.fillStyle = busy ? '#fca5a5' : '#6ee7b7'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText(busy ? '● PENUH (TRUK)' : '● KOSONG', pad + dockW / 2, dy + dh / 2 + 12);
+      }
+
+      const convH = 144;
+      rr(midX, pad, midW, convH, 12, '#ffffff', '#d1d5db');
+      ctx.fillStyle = '#1f2937'; ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('KONVEYOR & KAMERA OCR (RHYTHM)', midX + 12, pad + 18);
+      const beltY = pad + 54, beltH = 46, beltInnerX = midX + 12, beltInnerW = midW - 24;
+      rr(beltInnerX, beltY, beltInnerW, beltH, 8, '#f3f4f6', '#9ca3af');
+      ctx.save(); ctx.beginPath(); ctx.rect(beltInnerX, beltY, beltInnerW, beltH); ctx.clip();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+      for (let bx = midX - 24 + state.conveyorOffset; bx < midX + midW + 24; bx += 18) { ctx.beginPath(); ctx.moveTo(bx, beltY + 6); ctx.lineTo(bx + 8, beltY + beltH / 2); ctx.lineTo(bx, beltY + beltH - 6); ctx.stroke(); }
+      ctx.restore();
+
+      const zoneStartX = beltInnerX + beltInnerW * SCAN_MIN, zoneW = beltInnerW * (SCAN_MAX - SCAN_MIN), centerLineX = beltInnerX + beltInnerW * 0.5;
+      const hasInZone = state.conveyorParcels.some(p => p.progress >= SCAN_MIN && p.progress <= SCAN_MAX), ocrGlow = state.scanFlash > 0 || state.upgrades.machine || hasInZone;
+      ctx.fillStyle = hasInZone ? 'rgba(52,211,153,0.30)' : 'rgba(129,140,248,0.16)'; ctx.fillRect(zoneStartX, beltY + 1, zoneW, beltH - 2);
+      ctx.strokeStyle = hasInZone ? '#34d399' : '#818cf8'; ctx.lineWidth = 2; ctx.strokeRect(zoneStartX, beltY + 1, zoneW, beltH - 2);
+      ctx.strokeStyle = hasInZone ? '#fde047' : 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(centerLineX, beltY + 2); ctx.lineTo(centerLineX, beltY + beltH - 2); ctx.stroke();
+
+      rr(centerLineX - 42, beltY - 22, 84, 20, 5, ocrGlow ? '#065f46' : '#312e81', ocrGlow ? '#34d399' : '#818cf8');
+      ctx.fillStyle = '#fff'; ctx.font = '700 9.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(state.upgrades.machine ? 'OCR: AUTO' : 'OCR: [Spasi]', centerLineX, beltY - 8);
+      state.hitBoxes.push({ type: 'ocr', x: zoneStartX, y: beltY - 22, w: zoneW, h: beltH + 26 });
+
+      const pw = 42, ph = 32;
+      state.conveyorParcels.forEach(p => {
+        const px = beltInnerX + p.progress * (beltInnerW - pw), py = beltY + 7, inZone = p.progress >= SCAN_MIN && p.progress <= SCAN_MAX;
+        rr(px, py, pw, ph, 5, p.route.color, inZone ? '#34d399' : '#0f172a', inZone ? 3 : 2);
+        ctx.fillStyle = '#fff'; ctx.font = '700 8.5px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(p.route.id, px + pw / 2, py + 13); ctx.fillText(p.label, px + pw / 2, py + 24);
+        state.hitBoxes.push({ type: 'conv', id: p.id, x: px, y: py, w: pw, h: ph });
+      });
+
+      const rackY = pad + convH + 10, rackH = h - rackY - pad;
+      rr(midX, rackY, midW, rackH, 12, '#ffffff', '#d1d5db');
+      ctx.fillStyle = '#1f2937'; ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`RAK · DYNAMIC SLOTTING (${state.rackParcels.length}/12)`, midX + 12, rackY + 18);
+      const cols = 4, cellW = (midW - 24 - (cols - 1) * 8) / cols, cellH = Math.min(54, (rackH - 42) / 3);
+      state.rackParcels.forEach((p, idx) => {
+        const c = idx % cols, r = Math.floor(idx / cols), rx = midX + 12 + c * (cellW + 8), ry = rackY + 30 + r * (cellH + 8), selected = state.selectedRackId === p.id;
+        rr(rx, ry, cellW, cellH, 6, p.route.color, selected ? '#111827' : '#0f172a', selected ? 3 : 1.5);
+        ctx.fillStyle = '#fff'; ctx.font = '700 10px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`${p.route.id} • ${p.label}`, rx + cellW / 2, ry + cellH / 2 - 2);
+        ctx.fillStyle = '#fef08a'; ctx.font = '600 9px system-ui, sans-serif'; ctx.fillText(`${Math.ceil(p.ttl)}s`, rx + cellW / 2, ry + cellH / 2 + 12);
+        state.hitBoxes.push({ type: 'rack', id: p.id, x: rx, y: ry, w: cellW, h: cellH });
+      });
+
+      rr(routeX, pad, routeW, h - pad * 2, 12, '#ffffff', '#d1d5db');
+      ctx.fillStyle = '#1f2937'; ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('4 RUTE PENGIRIMAN', routeX + routeW / 2, pad + 18);
+      const rh = (h - pad * 2 - 50) / 4, rtKeys = ['F', 'G', 'H', 'J'];
+      ROUTES.forEach((rt, idx) => {
+        const ry = pad + 30 + idx * (rh + 6), prog = state.routeProgress[rt.id];
+        rr(routeX + 10, ry, routeW - 20, rh - 4, 8, '#f9fafb', rt.color, 1.8);
+        ctx.fillStyle = '#111827'; ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`${rt.name}`, routeX + 18, ry + 22);
+        ctx.fillStyle = '#4b5563'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText(`Siap: ${prog}/10 [${rtKeys[idx]}]`, routeX + 18, ry + 40);
+        const barX = routeX + 18, barW = routeW - 36, barY = ry + rh - 24;
+        rr(barX, barY, barW, 10, 5, '#e5e7eb', '#d1d5db', 1);
+        if (prog > 0) rr(barX, barY, barW * (prog / 10), 10, 5, rt.color, null);
+        state.hitBoxes.push({ type: 'route', routeId: rt.id, x: routeX + 10, y: ry, w: routeW - 20, h: rh - 4 });
+      });
+
+      state.outboundAnim.forEach(a => {
+        const rIdx = ROUTES.findIndex(r => r.id === a.route.id), ry = pad + 30 + rIdx * (rh + 6) + rh / 2;
+        rr(midX + midW + (routeX - (midX + midW)) * a.progress - 6, ry - 6, 12, 12, 3, a.route.color, '#fff', 1);
+      });
+      state.particles.forEach(pt => { ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      state.floatingTexts.forEach(ft => { ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife); ctx.fillStyle = ft.color; ctx.font = '800 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ft.text, ft.x, ft.y); });
+      ctx.globalAlpha = 1;
+
+      if (state.levelBreakTimer > 0) {
+        ctx.fillStyle = 'rgba(243,244,246,0.92)'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#111827'; ctx.font = '800 28px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`Level ${state.currentLevel} Dimulai Dalam`, w / 2, h / 2 - 22);
+        ctx.fillStyle = '#374151'; ctx.font = '800 46px system-ui, sans-serif'; ctx.fillText(`${Math.ceil(state.levelBreakTimer)}`, w / 2, h / 2 + 28);
+        ctx.fillStyle = '#4b5563'; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText('Tekan [Spasi] untuk skip jeda per level', w / 2, h / 2 + 64);
+      }
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+      for (let i = state.hitBoxes.length - 1; i >= 0; i--) {
+        const hb = state.hitBoxes[i];
+        if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+          if (hb.type === 'conv') return scanParcel(hb.id, x, y);
+          if (hb.type === 'ocr') return scanParcel(null, x, y);
+          if (hb.type === 'rack') {
+            if (state.selectedRackId === hb.id) { const p = state.rackParcels.find(k => k.id === hb.id); if (p) routeParcel(p.id, p.route.id, x, y); }
+            else state.selectedRackId = hb.id;
+            return;
+          }
+          if (hb.type === 'route') return routeParcel(state.selectedRackId, hb.routeId, x, y);
+        }
+      }
+    });
+
+    function start() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      initState(true); document.getElementById('resultModal').classList.remove('open');
+      document.getElementById('btnPause').textContent = 'Jeda [P]';
+      renderUpgrades(); updateHUD(); resizeCanvas(); state.rafId = requestAnimationFrame(loop);
+    }
+
+    document.getElementById('btnRestart').addEventListener('click', () => start());
+    document.getElementById('btnModalReplay').addEventListener('click', () => start());
+    document.getElementById('btnSound').addEventListener('click', () => { soundOn = !soundOn; document.getElementById('btnSound').textContent = soundOn ? '🔊 Suara: ON' : '🔇 Suara: OFF'; });
+    document.getElementById('btnPause').addEventListener('click', () => { state.paused = !state.paused; document.getElementById('btnPause').textContent = state.paused ? 'Lanjut [P]' : 'Jeda [P]'; });
+    document.getElementById('btnScan').addEventListener('click', () => scanParcel(null));
+    document.getElementById('btnRouteA').addEventListener('click', () => routeParcel(state.selectedRackId, 'A'));
+    document.getElementById('btnRouteB').addEventListener('click', () => routeParcel(state.selectedRackId, 'B'));
+    document.getElementById('btnRouteC').addEventListener('click', () => routeParcel(state.selectedRackId, 'C'));
+    document.getElementById('btnRouteD').addEventListener('click', () => routeParcel(state.selectedRackId, 'D'));
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.id === 'operatorInput') return;
+      const k = e.key.toLowerCase();
+      if (k === 'p' && !state.gameOver) { e.preventDefault(); state.paused = !state.paused; document.getElementById('btnPause').textContent = state.paused ? 'Lanjut [P]' : 'Jeda [P]'; return; }
+      if (state.paused || state.gameOver) return;
+      if (e.code === 'Space' || k === ' ') {
+        e.preventDefault();
+        if (state.levelBreakTimer > 0) { state.levelBreakTimer = 0; updateHUD(); return; }
+        scanParcel(null);
+      } else if (k === '1') buyUpgrade('machine');
+      else if (k === '2') buyUpgrade('method');
+      else if (k === '3') buyUpgrade('dock');
+      else if (k === 'f') routeParcel(state.selectedRackId, 'A');
+      else if (k === 'g') routeParcel(state.selectedRackId, 'B');
+      else if (k === 'h') routeParcel(state.selectedRackId, 'C');
+      else if (k === 'j') routeParcel(state.selectedRackId, 'D');
+    });
+      const opInput = document.getElementById('operatorInput');
+if (opInput) {
+  opInput.value = localStorage.getItem('wms_player_name') || 'Operator 1';
+  opInput.addEventListener('input', () => {
+    localStorage.setItem('wms_player_name', opInput.value.trim() || 'Operator 1');
+  });
+}
+    window.addEventListener('resize', resizeCanvas);
+    start();
+  })();
+</script>
