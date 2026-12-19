@@ -4,7 +4,7 @@ Aplikasi simulasi gudang (Warehouse Management System) berbasis web. Pemain meng
 
 Proyek ini dibuat untuk tugas besar (pengganti UAS) mata kuliah **Logika Pemrograman**, Program Studi Teknik Industri, UPN "Veteran" Jakarta.
 
-## Anggota Tim
+== Anggota Tim
 
 | No | Nama | NIM |
 |----|------|-----|
@@ -14,7 +14,21 @@ Proyek ini dibuat untuk tugas besar (pengganti UAS) mata kuliah **Logika Pemrogr
 
 Dosen pengampu: Dr. Yulizar Widiatama, M.Eng
 
-## Fitur Utama
+
+== Cara Menjalankan 
+
+Cara: langsung buka file
+
+1. Unduh file repository (Menekan tombol code) lalu "Download Zipp"
+2. Cari file unduhan repository
+3. Ektrak all file unduhan repository
+4. Buka vs code lalu "open file" repository yang telah diekstrak
+5. Buka terminal "Tekan tombol Ctrl + ~"
+6. Pada terminal ketik "npm install" (pastikan node.js sudah terinstall)
+7. Nyalakan terminal dengan mengetik "node app.js" pada terminal sampai dibawahnya ada tulusan "Server berjalan di http://localhost:3000"
+8. Arahkan kursor pada " http://localhost:3000" lalu "ctrl + click" kemudian mainkan
+
+== Fitur Utama
 
 - **Konveyor & Rhythm OCR**: paket bergerak ke titik pindai. Tekan tombol tepat di zona hijau untuk mendapat status PERFECT atau GREAT.
 - **3 Smart Dock dan rak 12 slot**: setiap paket di rak punya batas waktu (TTL).
@@ -24,7 +38,7 @@ Dosen pengampu: Dr. Yulizar Widiatama, M.Eng
 - **Panel KPI langsung** dan **modal hasil akhir** yang menampilkan skor SLA dan ROI.
 - **Efek suara** dibuat langsung oleh browser (Web Audio API), jadi tidak perlu file audio.
 
-## Penerapan Materi Kuliah
+== Penerapan Materi Kuliah
 
 | Bagian | Penjelasan |
 |--------|------------|
@@ -34,34 +48,7 @@ Dosen pengampu: Dr. Yulizar Widiatama, M.Eng
 | Parameter level | `targetParcels = 8 + (lv-1) x 4`, `spawnInterval = max(0,45; 1,85 - (lv-1) x 0,145)`, `timeLimit = 25 + (lv-1) x 4` |
 | Thresholding OCR | Progress paket 0,44 sampai 0,56 = PERFECT, 0,36 sampai 0,64 = GREAT, di luar itu = gagal |
 
-## Cara Menjalankan
-
-Aplikasi ini tidak perlu instalasi apa pun. Anda hanya butuh browser modern (Chrome, Edge, atau Firefox).
-
-**Cara 1: langsung buka file**
-
-1. Unduh atau salin folder proyek ini ke komputer Anda.
-2. Cari file `Code_WMS_simulation.html`.
-3. Klik dua kali file tersebut. Game langsung terbuka di browser.
-
-**Cara 2: lewat server lokal (opsional)**
-
-1. Buka terminal di folder proyek.
-2. Jalankan salah satu perintah ini:
-
-   ```bash
-   # jika Python terpasang
-   python -m http.server 8000
-
-   # atau, jika Node.js terpasang
-   npx serve .
-   ```
-
-3. Buka `http://localhost:8000/Code_WMS_simulation.html` di browser.
-
-> **Catatan:** kode JavaScript sudah ada di dalam file HTML. File `JS__WMS_Simulation.js` adalah salinan kode yang sama (dengan komentar lengkap), dipakai sebagai bahan dokumentasi. Anda tidak perlu menjalankannya terpisah.
-
-## Cara Bermain
+== Cara Bermain
 
 | Tombol | Fungsi |
 |--------|--------|
@@ -82,7 +69,7 @@ Langkah bermain:
 
 Permainan berakhir jika kamu menamatkan 10 level, waktu habis, atau kepuasan mencapai 0%.
 
-## Struktur Folder
+== Struktur Folder
 
 ```
 .
