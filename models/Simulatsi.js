@@ -10,6 +10,8 @@ const Simulation = sequelize.define('Simulation', {
   satisfactionPct: { type: DataTypes.FLOAT, defaultValue: 100 },
   rawScore: { type: DataTypes.INTEGER, defaultValue: 0 },
   efficiencyScore: { type: DataTypes.FLOAT, defaultValue: 0 }
+  totalInvest: { type: DataTypes.INTEGER, defaultValue: 0 },
+  maxCombo: { type: DataTypes.INTEGER, defaultValue: 0 }
 });
 
 module.exports = Simulation;
