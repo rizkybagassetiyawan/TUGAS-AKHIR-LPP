@@ -35,7 +35,7 @@
           <td class="py-3 px-3 text-amber-400">Rp <%= Number(sim.totalInvest || 0).toLocaleString('id-ID') %></td>
           <td class="py-3 px-3 text-red-400"><%= sim.missedCount %></td>
           <td class="py-3 px-3 text-sky-400"><%= sim.sortedCount %></td>
-          <td class="py-3 px-3 font-semibold text-purple-300"><%= sim.combo || 0 %>x</td>
+          <td class="py-3 px-3 font-semibold text-purple-300"><%= sim.maxCombo || 0 %>x</td>
           <td class="py-3 px-3 text-right">
             <form action="/simulations/<%= sim.id %>/delete" method="POST">
               <button type="submit" class="px-3 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded font-semibold text-xs">
