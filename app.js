@@ -20,7 +20,7 @@ app.use(express.json());
 
 async function init() {
   await fs.mkdir(path.join(__dirname, 'data'), { recursive: true });
-  await sequelize.sync();
+  await sequelize.sync({ alter: true });
 }
 
 app.get('/', async (req, res) => {
@@ -40,7 +40,7 @@ app.get('/simulation', (req, res) => {
 
 app.post('/simulations', async (req, res) => {
   try {
-    const { operatorName, mode, loadLevel, sortedCount, missedCount, satisfactionPct, rawScore } = req.body;
+    const { operatorName, mode, loadLevel, sortedCount, missedCount, satisfactionPct, rawScore, totalInvest, maxCombo } = req.body;
     const sCount = parseInt(sortedCount, 10) || 0;
     const mCount = parseInt(missedCount, 10) || 0;
     const sat = parseFloat(satisfactionPct) || 0;
@@ -56,7 +56,9 @@ app.post('/simulations', async (req, res) => {
       missedCount: mCount,
       satisfactionPct: sat,
       rawScore: parseInt(rawScore, 10) || 0,
-      efficiencyScore
+      efficiencyScore,
+      totalInvest: parseInt(totalInvest, 10) || 0,
+      maxCombo: parseInt(maxCombo, 10) || 0
     });
 
     const sampleParcels = [
