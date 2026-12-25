@@ -324,7 +324,7 @@
         currentLevel: levelNum, levelCfg: lvCfg, levelSpawned: 0, levelSorted: 0,
         paused: false, levelBreakTimer: 0, gameOver: false, timeLeft: lvCfg.timeLimit,
         money: resetAll ? 2000000 : prev.money, totalRevenue: resetAll ? 0 : prev.totalRevenue, totalInvest: resetAll ? 0 : prev.totalInvest,
-        satisfaction: 100, score: resetAll ? 0 : prev.score, combo: 0,
+        satisfaction: 100, score: resetAll ? 0 : prev.score, combo: 0, maxCombo: resetAll ? 0 : prev.maxCombo,
         sortedCount: resetAll ? 0 : prev.sortedCount, missedCount: resetAll ? 0 : prev.missedCount,
         trucksDispatched: resetAll ? 0 : prev.trucksDispatched, fatigue: 0,
         upgrades: resetAll ? { machine: false, method: false, dock: false } : { ...prev.upgrades },
@@ -415,6 +415,7 @@
         p.clicksLeft -= 1; SFX.scan(); spawnFloat(xPos, yPos, 'TEKAN 1x LAGI (JUMBO)', '#0284c7'); return;
       }
       state.conveyorParcels.splice(idx, 1); state.rackParcels.push(p); state.scanFlash = 0.28; state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
       if (isPerfect || isAuto) { state.score += 10; SFX.scanPerfect(); spawnBurst(xPos, yPos, '#fde047'); spawnFloat(xPos, yPos - 10, `PERFECT! ${state.combo}x`, '#d97706'); }
       else { state.score += 5; SFX.scan(); spawnBurst(xPos, yPos, '#34d399'); spawnFloat(xPos, yPos - 10, `GREAT! ${state.combo}x`, '#059669'); }
       updateHUD();
@@ -495,7 +496,9 @@
             sortedCount: state.sortedCount,
             missedCount: state.missedCount,
             satisfactionPct: Math.round(state.satisfaction),
-            rawScore: state.score
+            rawScore: state.score,
+            totalInvest: state.totalInvest,
+            maxCombo: state.maxCombo
           })
         });
         if (res.ok) {
